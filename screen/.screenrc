@@ -7,7 +7,7 @@ logfile '.screenlog.%n'
 nethack on
 defscrollback 10000
 startup_message off
-deflogin off
+# deflogin off
 vbell off
 bind ' ' windows
 bind ^k
