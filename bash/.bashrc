@@ -108,8 +108,6 @@ if [ $? -eq 0 ]; then
     eval "$(symfony-autocomplete --aliases spress --aliases robo --aliases phpunit --aliases symfony --aliases behat --aliases composer1 --aliases composer2 --aliases console-tool)"
 fi
 
-# Other existing configuration...
-
 # --------------------------------------------------
 # GNU Screen launcher
 # --------------------------------------------------
@@ -185,7 +183,8 @@ if [[ -n "$STY" && -z "$__SCREEN_TITLE_SETUP" ]]; then
     # Detect commands before execution.
     trap '__screen_title_preexec "$BASH_COMMAND"' DEBUG
 
-    # Preserve existing PROMPT_COMMAND and append directory restoration.
+    # Keep the existing PROMPT_COMMAND and append the title update (shows the
+    # directory again once a command finishes).
 	case "${PROMPT_COMMAND:-}" in
 		*__screen_title_precmd*)
 			;;
