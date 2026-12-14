@@ -114,7 +114,7 @@ fi
 # GNU Screen launcher
 # --------------------------------------------------
 screen() {
-    SCREEN_BASE_DIR="$PWD" command /usr/bin/screen "$@"
+    SCREEN_BASE_DIR="$PWD" command screen "$@"
 }
 
 # --------------------------------------------------
