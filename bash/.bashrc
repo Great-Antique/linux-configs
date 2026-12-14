@@ -107,3 +107,92 @@ type symfony-autocomplete >> /dev/null 2>&1
 if [ $? -eq 0 ]; then
     eval "$(symfony-autocomplete --aliases spress --aliases robo --aliases phpunit --aliases symfony --aliases behat --aliases composer1 --aliases composer2 --aliases console-tool)"
 fi
+
+# Other existing configuration...
+
+# --------------------------------------------------
+# GNU Screen launcher
+# --------------------------------------------------
+screen() {
+    SCREEN_BASE_DIR="$PWD" command /usr/bin/screen "$@"
+}
+
+# --------------------------------------------------
+# GNU Screen: dynamic window titles
+# Compatible with Bash 3.2
+# --------------------------------------------------
+
+if [[ -n "$STY" && -z "$__SCREEN_TITLE_SETUP" ]]; then
+    __SCREEN_TITLE_SETUP=1
+
+    # Fallback for sessions started without our wrapper.
+    if [[ -z "$SCREEN_BASE_DIR" ]]; then
+        SCREEN_BASE_DIR="$PWD"
+        export SCREEN_BASE_DIR
+    fi
+
+    # Set GNU Screen window title.
+    __screen_set_title() {
+        printf '\033k%s\033\\' "$1"
+    }
+
+    # Show path relative to the original Screen directory.
+    __screen_title_precmd() {
+        local base="${SCREEN_BASE_DIR%/}"
+        local current="$PWD"
+        local title
+
+        [[ -z "$base" ]] && base="/"
+
+        if [[ "$current" == "$base" ]]; then
+            title="."
+        elif [[ "$base" == "/" ]]; then
+            title="${current#/}"
+        elif [[ "$current" == "$base/"* ]]; then
+            title="${current#"$base"/}"
+        elif [[ "$current" == "$HOME" ]]; then
+            title="~"
+        elif [[ "$current" == "$HOME/"* ]]; then
+            title="~/${current#"$HOME"/}"
+        else
+            title="$current"
+        fi
+
+        __screen_set_title "$title"
+    }
+
+    # Display the foreground command.
+    __screen_title_preexec() {
+        local cmd="$1"
+
+        # Ignore shell/prompt bookkeeping.
+        case "$cmd" in
+            __screen_title_*|_z*)
+                return
+                ;;
+        esac
+
+        # Normalize whitespace.
+        cmd="${cmd//$'\n'/ }"
+        cmd="${cmd//$'\r'/ }"
+
+        # Limit title length.
+        cmd="${cmd:0:60}"
+
+        [[ -n "$cmd" ]] && __screen_set_title "$cmd"
+    }
+
+    # Detect commands before execution.
+    trap '__screen_title_preexec "$BASH_COMMAND"' DEBUG
+
+    # Preserve existing PROMPT_COMMAND and append directory restoration.
+	case "${PROMPT_COMMAND:-}" in
+		*__screen_title_precmd*)
+			;;
+		*)
+			PROMPT_COMMAND="${PROMPT_COMMAND}
+	__screen_title_precmd"
+			;;
+	esac
+fi
+
