@@ -86,13 +86,13 @@ alias upgrade='aptitude update && aptitude safe-upgrade'
 # this, if it's already enabled in /etc/bash.bashrc and /etc/profile
 # sources /etc/bash.bashrc).
 if ! shopt -oq posix; then
-  if [[ $PS1 && -f /usr/local/share/bash-completion/bash_completion ]]; then
+  if [[ $PS1 && -r /usr/local/share/bash-completion/bash_completion ]]; then
     . /usr/local/share/bash-completion/bash_completion
-  elif [[ $PS1 && -f /usr/share/bash-completion/bash_completion ]]; then
+  elif [[ $PS1 && -r /usr/share/bash-completion/bash_completion ]]; then
     . /usr/share/bash-completion/bash_completion
-  elif [[ -f /etc/bash_completion ]]; then
+  elif [[ -r /etc/bash_completion ]]; then
     . /etc/bash_completion
-  elif [[ -f /opt/homebrew/etc/profile.d/bash_completion.sh ]]; then
+  elif [[ -r /opt/homebrew/etc/profile.d/bash_completion.sh ]]; then
     . /opt/homebrew/etc/profile.d/bash_completion.sh
   fi
 fi
