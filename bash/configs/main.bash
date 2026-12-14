@@ -9,6 +9,16 @@ shopt -s histappend
 # SAVEHISTORY='history -n; history -a; ';
 SAVEHISTORY='history -a; ';
 
+# Write each command to the history file right after it runs, keeping any
+# PROMPT_COMMAND set before (and not adding it twice when re-sourced).
+case "${PROMPT_COMMAND:-}" in
+    *'history -a'*)
+        ;;
+    *)
+        PROMPT_COMMAND="history -a${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+        ;;
+esac
+
 # if [[ $shortPwdInTitle == 1 ]]
 # then
 #     getShortPwd(){

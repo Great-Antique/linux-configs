@@ -167,7 +167,7 @@ if [[ -n "$STY" && -z "$__SCREEN_TITLE_SETUP" ]]; then
 
         # Ignore shell/prompt bookkeeping.
         case "$cmd" in
-            __screen_title_*|_z*)
+            __screen_title_*|_z*|'history -a')
                 return
                 ;;
         esac
